@@ -1,21 +1,66 @@
 import { useState, useEffect } from 'react'
+import { getPlayers, getChampions, getGameTypes, type Option, type PlayerOption} from './api'
+import MatchesPage from './components/MatchesPage'
+import ReportPage from './components/ReportPage'
 
-function App() {
-  const [message, setMessage] = useState<string>('Loading...')
+type Screen = 'matches' | 'report'
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('matches')
+  const [players, setPlayers] = useState<PlayerOption[]>([])
+  const [champions, setChampions] = useState<Option[]>([])
+  const [gameTypes, setGameTypes] = useState<Option[]>([])
 
   useEffect(() => {
-    fetch('http://127.0.0.1:5050/api/hello')
-      .then((res) => res.json())
-      .then((data: { message: string }) => setMessage(data.message))
-      .catch(() => setMessage('Could not reach backend'))
+      getPlayers().then(setPlayers)
+      getChampions().then(setChampions)
+      getGameTypes().then(setGameTypes)
   }, [])
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-      <h1>LoL Scrim Tracker</h1>
-      <p>{message}</p>
-    </div>
+    <>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <span className="brand">
+            <span className="brand-mark" aria-hidden="true"><i /><i /></span>
+            Scrim Tracker
+          </span>
+          <nav className="tabs" aria-label="Screens">
+            <button
+              type="button"
+              className="tab"
+              aria-current={screen === 'matches' ? 'page' : undefined}
+              onClick={() => setScreen('matches')}
+            >
+              Matches
+            </button>
+            <button
+              type="button"
+              className="tab"
+              aria-current={screen === 'report' ? 'page' : undefined}
+              onClick={() => setScreen('report')}
+            >
+              Report
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="page">
+        {screen === 'matches' && (
+          <MatchesPage
+            players={players}
+            champions={champions}
+            gameTypes={gameTypes}
+          />
+        )}
+        {screen === 'report' && (
+          <ReportPage
+            players={players}
+            champions={champions}
+          />
+        )}
+      </main>
+    </>
   )
 }
-
-export default App
